@@ -1,0 +1,11 @@
+# Rust / Tauri
+src-tauri/target/
+src-tauri/gen/
+**/*.rs.bk
+
+# Node (o frontend não usa dependências, mas garante o básico)
+node_modules/
+
+# Sistema
+Thumbs.db
+.DS_Store
