@@ -1,0 +1,247 @@
+/* Genius — visual: tabuleiro circular, pads com glow e tipografia Rota C
+ * (fonte padrão do sistema estilizada: peso pesado, caixa alta, tracking). */
+
+:root {
+  --bg: #0b0e17;
+  --ink: #f4f6fb;
+  --muted: #9aa3b8;
+  --green: #22c55e;
+  --red: #ef4444;
+  --yellow: #eab308;
+  --blue: #3b82f6;
+  --panel: #141a2b;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: radial-gradient(1200px 800px at 50% 20%, #182036 0%, var(--bg) 60%);
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  padding: 28px 16px 48px;
+}
+
+.stage {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 1100px;
+}
+
+/* ---------- tabuleiro ---------- */
+
+.board {
+  position: relative;
+  width: min(78vw, 430px);
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 50%;
+  background: #05070d;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), inset 0 0 0 2px #232c47;
+}
+
+.board.is-locked .pad { pointer-events: none; }
+
+.board.is-shake { animation: shake 0.45s ease; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-12px); }
+  40% { transform: translateX(10px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(4px); }
+}
+
+.pad {
+  border: 0;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.12s ease, filter 0.12s ease, transform 0.08s ease;
+  position: relative;
+  font: inherit;
+}
+
+.pad:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.pad-green { background: var(--green); border-radius: 100% 12px 12px 12px; }
+.pad-red { background: var(--red); border-radius: 12px 100% 12px 12px; }
+.pad-yellow { background: var(--yellow); border-radius: 12px 12px 12px 100%; }
+.pad-blue { background: var(--blue); border-radius: 12px 12px 100% 12px; }
+
+.pad.is-lit { opacity: 1; transform: scale(1.03); }
+
+.pad-green.is-lit { filter: brightness(1.7); box-shadow: 0 0 46px var(--green); }
+.pad-red.is-lit { filter: brightness(1.7); box-shadow: 0 0 46px var(--red); }
+.pad-yellow.is-lit { filter: brightness(1.7); box-shadow: 0 0 46px var(--yellow); }
+.pad-blue.is-lit { filter: brightness(1.7); box-shadow: 0 0 46px var(--blue); }
+
+.pad-key {
+  position: absolute;
+  bottom: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.55);
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 6px;
+  padding: 1px 7px;
+}
+
+/* Atalhos de teclado no centro de cada pad, longe do miolo. */
+.pad-key { top: 50%; left: 50%; bottom: auto; transform: translate(-50%, -50%); }
+
+/* ---------- miolo ---------- */
+
+.hub {
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #1d2540, #0a0e1a 75%);
+  border: 2px solid #2b3554;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.wordmark {
+  margin: 0;
+  font-size: clamp(22px, 4.5vw, 34px);
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fff 20%, #8fa0c8 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8);
+  padding-left: 0.22em;
+}
+
+.hub-score {
+  margin: 2px 0 0;
+  font-size: clamp(26px, 5vw, 40px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hub-round {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- painel ---------- */
+
+.panel {
+  width: min(92vw, 330px);
+  background: var(--panel);
+  border: 1px solid #26304d;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+
+.message {
+  margin: 0 0 16px;
+  min-height: 48px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.controls { display: flex; flex-direction: column; gap: 12px; }
+
+.btn {
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: #232c47;
+  border: 1px solid #334063;
+  border-radius: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.15s ease;
+}
+
+.btn:hover:not(:disabled) { background: #2c3760; }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+.btn.primary {
+  background: linear-gradient(180deg, #34d399, #059669);
+  border-color: #047857;
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.speeds { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+.btn.speed { padding: 9px 6px; font-size: 14px; }
+.btn.speed.is-active { background: #3b82f6; border-color: #2563eb; }
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 16px 0 0;
+}
+
+.stats > div {
+  background: #0d1322;
+  border: 1px solid #232c47;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.stats dt {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stats dd {
+  margin: 2px 0 0;
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats dd#backend { font-size: 14px; font-weight: 700; }
+
+.help { margin-top: 14px; color: var(--muted); font-size: 14px; }
+.help summary { cursor: pointer; color: var(--ink); font-weight: 700; }
+.help kbd {
+  background: #0d1322;
+  border: 1px solid #334063;
+  border-radius: 6px;
+  padding: 0 6px;
+  font-family: inherit;
+}
+
+#confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 880px) {
+  .stage { gap: 20px; }
+}
