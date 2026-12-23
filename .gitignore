@@ -9,3 +9,10 @@ node_modules/
 # Sistema
 Thumbs.db
 .DS_Store
+
+# Ambiente local / logs
+.claude
+.envrc
+.gemini
+.mcp.json
+debug.log
