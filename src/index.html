@@ -4,12 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Genius</title>
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
+  <div class="ambient" aria-hidden="true"></div>
+
   <main class="stage">
     <section class="board-wrap">
-      <div class="board" id="board" role="group" aria-label="Pads do Genius">
+      <div class="board" id="board" data-phase="idle" role="group" aria-label="Pads do Genius">
         <button class="pad pad-green" data-pad="0" aria-label="Pad verde (tecla 1)">
           <span class="pad-key">1</span>
         </button>
@@ -23,6 +25,7 @@
           <span class="pad-key">4</span>
         </button>
         <div class="hub">
+          <div class="hub-ring" aria-hidden="true"></div>
           <h1 class="wordmark">Genius</h1>
           <p class="hub-score"><span id="score">0</span></p>
           <p class="hub-round">rodada <span id="round">–</span></p>
@@ -31,34 +34,47 @@
     </section>
 
     <section class="panel">
-      <p class="message" id="message" aria-live="polite">Aperte começar e repita a sequência.</p>
+      <div class="status-card" id="statusCard" data-phase="idle">
+        <span class="status-dot" aria-hidden="true"></span>
+        <p class="message" id="message" aria-live="polite">Aperte começar e repita a sequência.</p>
+      </div>
 
       <div class="controls">
         <button class="btn primary" id="startBtn">Começar</button>
-        <div class="speeds" role="group" aria-label="Velocidade">
-          <button class="btn speed" data-speed="lento">Lento</button>
-          <button class="btn speed is-active" data-speed="normal">Normal</button>
-          <button class="btn speed" data-speed="turbo">Turbo</button>
+
+        <div class="speed-group">
+          <span class="control-label">Velocidade</span>
+          <div class="speeds" role="group" aria-label="Velocidade">
+            <button class="btn speed" data-speed="lento">Lento</button>
+            <button class="btn speed is-active" data-speed="normal">Normal</button>
+            <button class="btn speed" data-speed="turbo">Turbo</button>
+          </div>
         </div>
       </div>
 
-      <dl class="stats">
-        <div>
-          <dt>Recorde</dt>
-          <dd id="highScore">0</dd>
+      <div class="record-card" id="recordCard">
+        <div class="record-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
         </div>
-        <div>
-          <dt>Modo</dt>
-          <dd id="backend">…</dd>
+        <div class="record-info">
+          <span class="record-label">Recorde</span>
+          <span class="record-value" id="highScore">0</span>
         </div>
-      </dl>
+      </div>
 
       <details class="help">
         <summary>Como jogar</summary>
         <p>
-          O Genius acende os pads numa sequência. Observe e repita clicando nos
-          pads ou com as teclas <kbd>1</kbd>–<kbd>4</kbd>. Cada rodada adiciona
-          um passo e acelera. Errou, fim de jogo — o recorde fica salvo.
+          Observe a sequência de luzes e repita clicando nos pads ou usando as
+          teclas <kbd>1</kbd>–<kbd>4</kbd>. Aperte <kbd>Espaço</kbd> para começar.
+          Cada rodada adiciona um passo — errou, fim de jogo.
         </p>
       </details>
     </section>

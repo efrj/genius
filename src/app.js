@@ -11,8 +11,9 @@
   var roundEl = document.getElementById("round");
   var highEl = document.getElementById("highScore");
   var messageEl = document.getElementById("message");
+  var statusCard = document.getElementById("statusCard");
+  var recordCard = document.getElementById("recordCard");
   var startBtn = document.getElementById("startBtn");
-  var backendEl = document.getElementById("backend");
   var speedBtns = Array.prototype.slice.call(document.querySelectorAll(".speed"));
   var confettiCanvas = document.getElementById("confetti");
 
@@ -25,8 +26,6 @@
     // Espelho local usado fora do Tauri (arquivo aberto no navegador).
     local: { sequence: [], score: 0, over: false }
   };
-
-  backendEl.textContent = TAURI ? "Rust + Tauri" : "navegador";
 
   /* ---------- áudio (WebAudio, sem arquivos) ---------- */
 
@@ -128,6 +127,12 @@
     messageEl.textContent = text;
   }
 
+  function setPhase(phase) {
+    state.phase = phase;
+    board.setAttribute("data-phase", phase);
+    if (statusCard) statusCard.setAttribute("data-phase", phase);
+  }
+
   function render(score, round, high) {
     scoreEl.textContent = String(score);
     roundEl.textContent = round > 0 ? String(round) : "–";
@@ -137,9 +142,13 @@
   function light(pad, ms) {
     var el = pads[pad];
     el.classList.add("is-lit");
+    board.setAttribute("data-lit", String(pad));
     beep(pad, ms);
     setTimeout(function () {
       el.classList.remove("is-lit");
+      if (board.getAttribute("data-lit") === String(pad)) {
+        board.removeAttribute("data-lit");
+      }
     }, ms);
   }
 
@@ -149,7 +158,7 @@
 
   function playback(sequence) {
     var timing = CORE.speedFor(state.speed);
-    state.phase = "showing";
+    setPhase("showing");
     setMessage("Observe a sequência…");
     board.classList.add("is-locked");
     var chain = Promise.resolve();
@@ -161,7 +170,7 @@
     });
     return chain.then(function () {
       board.classList.remove("is-locked");
-      state.phase = "input";
+      setPhase("input");
       setMessage("Sua vez! Repita a sequência.");
     });
   }
@@ -213,14 +222,16 @@
     state.sequence = outcome.sequence;
     render(outcome.score, outcome.round, outcome.high_score);
     if (outcome.status === "wrong") {
-      state.phase = "over";
+      setPhase("over");
       shake();
       if (outcome.new_record) {
+        if (recordCard) recordCard.classList.add("is-new");
         setMessage("Novo recorde: " + outcome.score + "! Mandou bem demais.");
         confettiBurst();
       } else {
-        setMessage("Errou! Placar " + outcome.score + ". Aperte começar de novo.");
+        setMessage("Errou! Placar " + outcome.score + ". Tente superar seu recorde.");
       }
+      startBtn.textContent = "Jogar de novo";
       startBtn.disabled = false;
     } else if (outcome.status === "round_complete") {
       setMessage("Boa! Rodada " + outcome.score + " completa.");
@@ -238,15 +249,18 @@
 
   function start() {
     startBtn.disabled = true;
+    startBtn.textContent = "Começar";
+    if (recordCard) recordCard.classList.remove("is-new");
     try { if (audioCtx && audioCtx.state === "suspended") audioCtx.resume(); } catch (e) {}
     rpc("start_game").then(function (snap) {
-      state.phase = "showing";
+      setPhase("showing");
       state.score = 0;
       state.sequence = snap.sequence;
       state.highScore = snap.high_score || state.highScore;
       render(0, snap.round, state.highScore);
       return playback(snap.sequence);
     }).catch(function (err) {
+      setPhase("idle");
       setMessage("Falha ao começar: " + err.message);
       startBtn.disabled = false;
     });
